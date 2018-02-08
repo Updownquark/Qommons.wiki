@@ -47,6 +47,8 @@ BetterCollection exposes a `reverse()` method which produces a BetterCollection 
 
 BetterCollection requires implementations to implement `spliterator()` and instead contains a default `iterator()` implementation that composes a spliterator.  Spliterator-based iteration is generally superior to standard Iterator-based iteration because each element is retrieved using a single call, as opposed to `Iterator.hasNext()` and `Iterator.next()`.  This prevents any possible threading issues and may have better performance in some implementations.  The added overhead of calling the consumer on the value is a small price to pay for these benefits.  The default BetterCollection [implementations](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#implementations) do not override `iterator()`.
 
+BetterCollection adds the `boolean containsAny(Collection<?> collection)` method.
+
 # Extensions
 ## BetterList
 A BetterList is a BetterCollection that also implements the Collections API's List interface.  However, the contract for BetterList differs slightly from List's:
