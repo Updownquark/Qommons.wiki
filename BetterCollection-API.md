@@ -28,12 +28,19 @@ The BetterCollection API exposes the notion of elements.  If a caller possesses 
 * An element can be added the the collection within a range of elements
 
 This fine-grained control and performance enhancement can be very useful in certain situations.
+
 # Characteristics
 BetterCollections have a few added contract constraints over Java's Collection.
 * BetterCollections are always ordered.  Iteration follows a determinate order and methods for access to adjacent elements are defined.  BetterCollections do **not** have to be index-accessible, they do **not** need to have pre-determined order for a given modification pattern.  They only need to have a constant element order as part of their state at any given time.
 * BetterCollection extends Deque.  Almost no collection exists whose structure prevents it from effectively implementing a double-ended queue.  Though not all standard collections implement Deque, all of them (except HashSet, but including LinkedHashSet) could do so with no alteration to their structure.  Deque-compatible structure naturally follows from the ordered constraint detailed above.
 
 All standard collections (except the non-linked HashSet) have internal structure that satisfies all the BetterCollection constraints, so all the standard collection implementations (except non-linked HashSet) have parallel BetterCollection implementations.
+
+# Features
+The BetterCollection interface, as well as its [extensions](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#extensions), implements a great deal of the Collection functionality in default methods which use the element-accessible nature of BetterCollection to achieve maximum performance.  This makes implementing these methods in each implementation unnecessary, so implementing BetterCollection or one of its extensions involves much less boilerplate.
+
+BetterCollection exposes a `reverse()` method which produces a BetterCollection that is a pass-through to `this`, but with all the elements in reverse order.  The reverse() method is defaulted and the collection implemented has the same performance characteristics as the source with only the tiniest bit of constant-time extra overhead.
+
 # Extensions
 ## BetterList
 A BetterList is a BetterCollection that also implements the Collections API's List interface.  However, the contract for BetterList differs slightly from List's:
@@ -48,6 +55,9 @@ BetterCollection exposes methods to determine whether any particular operation i
 BetterList, as a List extension, exposes access to its values and value modification by index.  Access is always non-linear and modification typically is.  Additionally, BetterList provides methods to link the index-accessible nature of List and the element-accessible nature of BetterCollection.
 * Access to an element by index
 * Determination of an element's index (and the reverse, the number of elements between the given element and the end of the list)
+
+BetterList provides high-performance default implementation of the `listIterator(int)` and `subList(int, int)` methods.  The implementations of these methods often account for most of the code in a from-scratch List implementation.
+
 ## BetterSet
 A BetterSet is a BetterCollection whose elements are unique.
 
@@ -80,6 +90,8 @@ BetterSortedSet links the value-navigation capability of NavigableSet and the el
 * `OnlyMatch`, which instructs the search to return the element that matches the search, or null if there is no such element.
 * `PreferGreater`, which instructs the search to return the first element greater than or equal to the search (i.e. for which `search.compareTo(value)<=0`) if one exists, or the last element in the collection if there is no such element.
 * `Greater`, which instructs the search to return the first element greater than or equal to the search, or null if there is no such element.
+
+BetterSortedSet provides default implementations of all additional SortedSet and NavigableSet methods, implemented using the search method (which is not defaulted).  This includes all the headSet, tailSet, and subSet methods, which typically require a large amount of code in a SortedSet implementation.
 
 # Implementations
 Several BetterCollection implementations are provided.
