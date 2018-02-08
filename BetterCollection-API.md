@@ -1,6 +1,8 @@
 # Rationale
 The Java Collections API is an essential part of any Java developer's toolkit.  The standard implementations are simple, reliable, performant, and have enough features to satisfy what most software components need from them.
+
 But there are a few features that the Collections API lacks which can prove useful and even essential in certain situations.  The lack of these features at times requires developers to write complex, otherwise-unnecessary book-keeping code to ensure the integrity of the data structures backed by the standard collections.
+
 The BetterCollection API is an extension of the Java Collections API with a few added features which can, on occasion, save developers a great deal of trouble and reduce unnecessary code.
 
 # Added Capabilities
@@ -8,6 +10,7 @@ The BetterCollection API is an extension of the Java Collections API with a few 
 The BetterCollection API exposes the notion of transactions.  It allows callers to obtain various kinds of locks on a collection in which compatible operations may be done safely.  It also provides change detection, where a caller can determine if a collection has been modified since last inspection.
 ## Modification Allowability Checking
 The Collections API provides mechanisms for determining if some of the modification methods on a Collection had an effect, but in order to determine the allowability of a particular modification, that modification must be attempted.  In addition, there is no mechanism to expose the reason a modification is disallowed.  The method only has the options of returning false or throwing an exception.
+
 The BetterCollection API exposes methods to query whether any singular modification is possible and provides a reason code which is easy for devs to reason on either in code or during debugging.
 ## Element Materialization
 The Java Collection is essentially a bag of values.  Sometimes that bag is ordered.  In the case of a List, the bag is accessible by index.  But the Collections API has no notion of an element in a collection.
@@ -15,9 +18,65 @@ Often it is desirable to track and perform operations on a specific element in a
 * A child node in a tree may be interested in whether it is still contained in its parent's children list.  It may also be interested in its position in that list.
 * A method that adds an event listener might wish to return an interface capable of removing that listener from the list quickly.
 * An action on a UI list item might alter its value in the model, or insert a new item adjacent to itself.
+
 In such cases, each access and modification operation on the collection first needs to find the value in the collection, often multiple times.  If the collection is not distinct (a Set) or if the caller does not have access to an equivalent value for searching, this seek operation is typically linear time.
+
 The BetterCollection API exposes the notion of elements.  If a caller possesses the ElementId (like an address) of an element in a BetterCollection, access to that element's value is typically constant time.  For BetterList, the BetterCollection API's List extension, determining the index of an element is faster than linear time.  BetterCollection also exposes the ability to perform certain types of modifications using elements:
 * The value of an element can be modified (typically constant time)
 * An element can be removed (faster than linear time, faster than removal by value even for BetterSets and often faster than by index for BetterLists).
 * An element can be added adjacent to a given element
 * An element can be added the the collection within a range of elements
+
+This fine-grained control and performance enhancement can be very useful in certain situations.
+# Characteristics
+BetterCollections have a few added contract constraints over Java's Collection.
+* BetterCollections are always ordered.  Iteration follows a determinate order and methods for access to adjacent elements are defined.  BetterCollections do **not** have to be index-accessible, they do **not** need to have pre-determined order for a given modification pattern.  They only need to have a constant element order as part of their state at any given time.
+* BetterCollection extends Deque.  Almost no collection exists whose structure prevents it from effectively implementing a double-ended queue.  Though not all standard collections implement Deque, all of them (except HashSet, but including LinkedHashSet) could do so with no alteration to their structure.  Deque-compatible structure naturally follows from the ordered constraint detailed above.
+
+All standard collections (except the non-linked HashSet) have internal structure that satisfies all the BetterCollection constraints, so all the standard collection implementations (except non-linked HashSet) have parallel BetterCollection implementations.
+# Extensions
+## BetterList
+A BetterList is a BetterCollection that also implements the Collections API's List interface.  However, the contract for BetterList differs slightly from List's:
+* The Collection API's List states that any List must allow insertion of values at arbitrary positions in the list.  Essentially, that a List's order is completely controlled by the user.  BetterList does **not** require this.
+* A BetterList is defined as a BetterCollection whose elements and operations are index-accessible in faster than linear time.  The List interface's documentation specifically states that index access and operations may be linear time.
+
+The motivation for the difference is that List is the only Collections API interface containing index-operation methods.  In the case of a collection like a LinkedList where index-operations are all linear time, there is very little benefit to implementing these operations in the collection itself, as they could be implemented externally by iteration with no performance detriment and very little additional code complexity.  Additionally, there are standard collections that could expose faster-than-linear index operations, but do not, because they do not follow the arbitrary-position contract of List.  TreeSet is an example of this, where index operations could all be logarithmic time; but users who wish to access elements by index are forced to iterate.
+
+BetterCollection exposes methods to determine whether any particular operation is allowed.  BetterList additionally exposes an isContentControlled() method to allow implementations to specify that they also follow the intent of the List API, allowing value placement at arbitrary positions.
+
+### Features
+BetterList, as a List extension, exposes access to its values and value modification by index.  Access is always non-linear and modification typically is.  Additionally, BetterList provides methods to link the index-accessible nature of List and the element-accessible nature of BetterCollection.
+* Access to an element by index
+* Determination of an element's index (and the reverse, the number of elements between the given element and the end of the list)
+## BetterSet
+A BetterSet is a BetterCollection whose elements are unique.
+
+The additional contract specifications of BetterSet are essentially identical to those of Set.  A BetterSet contains no 2 equivalent.  The Set interface specifies that the definition of an equivalent value is via the Object.equals method.  Though BetterSet does not explicitly change this, it is worth noting that multiple standard collections do not actually use this definition:
+* SortedSets typically use comparison value==0 to define equivalence.  Though the contract states that elements with comparison==0 should also be equals according to Object.equals, this is not enforced and Object.equals is never called.
+* Though there is no standard IdentityHashSet class, the key set of an IdentityHashMap uses identity equivalence (o1==o2) and intentionally violates the Set contract.
+
+Rather than defining set equivalence according to a particular universal method and then violating it where convenient, the BetterCollection API treats equivalence as essentially an implementation detail.  However equivalence is defined in a particular BetterCollection, all methods that search in or operate on the collection by value should follow it consistently.  And if that collection happens to be a BetterSet, the set distinctness should also be consistent with it.
+
+### Features
+Like Set, BetterSet is essentially a tagging interface specifying that its implementations obey additional constraints over and above the parent collection interface.  As such, BetterSet provides no additional features.
+
+## BetterSortedSet
+A BetterSortedSet is a BetterSet that implements NavigableSet (a SortedSet extension that provides a great deal more capability).  The contract of NavigableSet is faithfully reproduced, with the exception of the set equivalence constraint mentioned in the BetterSet section above.
+
+### Features
+BetterSortedSet improves on the navigation capability of NavigableSet.  In order to navigate in a NavigableSet, the user must possess an actual value of the set's type, `E`, compatible with the set's comparison.  BetterSortedSet allows navigation via a `Comparable<E>`, allowing a user to navigate the set based on the known behavior of the set's element comparison without requiring an actual value.
+
+This could be useful, for example, when searching through a set of entities sorted by name, where the name of the entity being searched for is known.  Thanks to this enhanced functionality, there would be no need to synthesize a dummy entity instance in order to find the value by name.
+
+The subSet functionality of SortedSet is also available by Comparable rather than purely by value.
+
+BetterSortedSet implements BetterList, providing access and modification to elements by index.  Index operations on sorted sets are typically logarithmic.
+
+BetterSortedSet adds an indexFor(Comparable) method, which functions like `Collections.binarySearch(List<E> list, E value)` but performs better by taking advantage of the internal structure of the set rather than using repeated logarithmic index access.
+
+BetterSortedSet also contains methods linking the value-navigation capability of NavigableSet and the element-access capability of BetterCollection with the `CollectionElement<E> search(Comparable<E> search, SortedSearchFilter filter)` method.  This method finds and returns the element in the set whose value most closely matches the search and that obeys the filter.  `SortedSearchFilter` is an enum with values:
+* Less, which instructs the search to return the last element less than or equal to the search (i.e. for which `search.compareTo(value)>=0`), or null if there is no such element.
+* PreferLess, which instructs the search to return the last element less than or equal to the search if one exists, or the first element in the collection if there is no such element.
+* OnlyMatch, which instructs the search to return the element that matches the search, or null if there is no such element.
+* PreferGreater, which instructs the search to return the first element greater than or equal to the search (i.e. for which `search.compareTo(value)<=0`) if one exists, or the last element in the collection if there is no such element.
+* Greater, which instructs the search to return the first element greater than or equal to the search, or null if there is no such element.
