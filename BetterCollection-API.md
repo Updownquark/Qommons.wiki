@@ -8,10 +8,14 @@ The BetterCollection API is an extension of the Java Collections API with a few 
 # Added Capabilities
 ## Transactionality
 The BetterCollection API exposes the notion of transactions.  It allows callers to obtain various kinds of locks on a collection in which compatible operations may be done safely.  It also provides change detection, where a caller can determine if a collection has been modified since last inspection.
+
+This transactionality may or may not be backed by real thread-safe locks.
+
 ## Modification Allowability Checking
 The Collections API provides mechanisms for determining if some of the modification methods on a Collection had an effect, but in order to determine the allowability of a particular modification, that modification must be attempted.  In addition, there is no mechanism to expose the reason a modification is disallowed.  The method only has the options of returning false or throwing an exception.
 
 The BetterCollection API exposes methods to query whether any singular modification is possible and provides a reason code which is easy for devs to reason on either in code or during debugging.
+
 ## Element Materialization
 The Java Collection is essentially a bag of values.  Sometimes that bag is ordered.  In the case of a List, the bag is accessible by index.  But the Collections API has no notion of an element in a collection.
 Often it is desirable to track and perform operations on a specific element in a collection.  For example:
