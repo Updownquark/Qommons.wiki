@@ -101,6 +101,8 @@ BetterSortedSet links the value-navigation capability of NavigableSet and the el
 
 BetterSortedSet provides default implementations of all additional SortedSet and NavigableSet methods, implemented using the search method (which is not defaulted).  This includes all the headSet, tailSet, and subSet methods, which typically require a large amount of code in a SortedSet implementation.
 
+BetterSortedSet overrides BetterList.subList(int, int) to return a BetterSortedSet, identical to the sub set between the values in the set at the given indexes.
+
 # Implementations
 Several BetterCollection implementations are provided.
 * BetterTreeList.  The standard arbitrary-position BetterList implementation, at least until CircularArrayList is fixed.  This list's internal structure uses a binary tree (so index operations are logarithmic), but no specific ordering or distinctness of the values is enforced.  All modifications are allowed.  This class also exposes its tree structure publicly.  This could, for example, allow a sorted but not distinct list to be maintained externally in logarithmic time.
