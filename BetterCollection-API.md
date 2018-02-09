@@ -76,7 +76,13 @@ The additional contract specifications of BetterSet are essentially identical to
 Rather than defining set equivalence according to a particular universal method and then violating it where convenient, the BetterCollection API treats equivalence as essentially an implementation detail.  However equivalence is defined in a particular BetterCollection, all methods that search in or operate on the collection by value should follow it consistently.  And if that collection happens to be a BetterSet, the set distinctness should also be consistent with it.
 
 ### Features
-Like Set, BetterSet is essentially a tagging interface specifying that its implementations obey additional constraints over and above the parent collection interface.  As such, BetterSet provides no additional features.
+Like Set, BetterSet is essentially a tagging interface specifying that its implementations obey additional constraints over and above the parent collection interface.  As such, BetterSet itself provides no additional features.
+
+However, BetterSet does benefit uniquely from the element-accessible nature of BetterCollection.  In standard Sets, after a value has been stored by its unique characteristics, those characteristics are the only efficient way to retrieve the value.  If those characteristics are changed on that instance, it becomes inaccessible by the normal by-value methods like contains and remove.  The set becomes corrupt, and this one change can even affect the findability of other elements in the set.
+
+For example, if there is a tree set of values sorted by name, and the name of one of the items changes, the tree may become invalid below that item's node in the tree, with one branch or the other becoming inaccessible.  The only 2 ways to mitigate this problem are to detect that the change is coming, remove the value, allow the change, then re-insert the value; or to iterate through the items in the set and remove via the iterator.
+
+In a BetterCollection, a CollectionElement and its ID are always valid as long as they are present in the collection.  And an element's findability in the set is never affected by its content (value).  If a it is known that values in a set can change, the developer may store the set's elements in such a way that when a value is changed, the element can be used after the fact to access the value, perhaps determine whether the change affected its findability in the set, and remove the value if necessary.  All this with no iteration and no searching.
 
 ## BetterSortedSet
 A BetterSortedSet is a BetterSet that extends NavigableSet (a SortedSet extension that provides a great deal more capability).  The contract of NavigableSet is faithfully reproduced, with the exception of the set equivalence constraint mentioned in the BetterSet section above.
