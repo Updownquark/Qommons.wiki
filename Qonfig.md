@@ -1,4 +1,3 @@
-Documentation:
 # Qonfig
 
 # Qonfig is a toolkit for creating a certain flavor of strictly-validated, hierarchical data structure from hierarchical data, especially XML.
