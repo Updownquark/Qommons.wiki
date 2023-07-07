@@ -201,7 +201,7 @@ New children are defined by a &lt;child-def> element with:
 - An optional "role" attribute, which is a reference to a child role or comma-separated list of child roles defined by an inherited element type or add-on.
 - An optional "requires" attribute, a reference to an abstract add-on or comma-separated list of add-ons defined in the toolkit or one of its dependencies.
 - An optional "inherits" attribute, a reference to an add-on or comma-separated list of add-ons defined in the toolkit or one of its dependencies.
-- Optional "min" and/or "max" attributes, as integers.  Min/max default to 0 and 1.
+- Optional "min" and/or "max" attributes, as integers.  Min and max both default to 1.
 
 Inherited attributes may be modified by an &lt;attr-mod> element with the same:
 - A "name" attribute, referring to an attribute specified by an inherited element type or add-on.
