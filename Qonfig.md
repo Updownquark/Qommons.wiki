@@ -1,19 +1,20 @@
+Documentation:
 # Qonfig
 
 # Qonfig is a toolkit for creating a certain flavor of strictly-validated, hierarchical data structure from hierarchical data, especially XML.
 
 Qonfig allows other APIs to specify toolkits which perform strict yet flexible validation of input and produce a structure that is easy to interpret.
 
-It differs significantly from other XML validation methods such as XSL in that it is more flexible (though just as strict) on how attributes and values are allowed.  This is done via [[add-ons|#Add-Ons]].  Add-ons, like element definitions, specify attributes and child elements that may be specified by elements in [[Qonfig Documents|#Qonfig-Document]] which inherit them, but Qonfig offers a great deal of power to determine how and when add-ons are inherited by an element.
+It differs significantly from other XML validation methods such as XSL in that it is more flexible (though just as strict) on how attributes and values are allowed.  This is done via [add-ons](#Add-Ons).  Add-ons, like element definitions, specify attributes and child elements that may be specified by elements in [Qonfig Documents](#Qonfig-Document) which inherit them, but Qonfig offers a great deal of power to determine how and when add-ons are inherited by an element.
 
-Specifically, add-ons may be inherited by a document element due to [[auto-inheritance|#Auto-Inheritance]] or [[by value|#Add-On-Specification-By-Value]].
+Specifically, add-ons may be inherited by a document element due to [auto-inheritance](#Auto-Inheritance) or [by value](#Add-On-Specification-By-Value).
 
 ## QonfigToolkit
 A QonfigToolkit is a specification by an API that describes structures for the API.  It consists of:
-- [[Types|#Qonfig-Types]]
-- [[Elements|#Qonfig-Elements]]
-- [[Add-Ons|#Qonfig-Add-Ons]]
-- [[Auto-Inheritance|#Qonfig-Auto-Inheritance]]
+- [Types](#Qonfig-Types)
+- [Elements](#Qonfig-Elements)
+- [Add-Ons](#Qonfig-Add-Ons)
+- [Auto-Inheritance](#Qonfig-Auto-Inheritance)
 A toolkit may depend on other toolkits and use their structures in its own.  It may even modify them in some ways.
 
 A toolkit may define a root element type.  The root element of a document must be a type of a root declared in one of its used toolkits or extend one.
@@ -30,33 +31,33 @@ The available types are:
 - external: Allows toolkits to supply their own value parsers
 
 ## Qonfig Elements
-A Qonfig Element is a type of which an instance can be created in a document by name.  It is defined in a [[Qonfig Toolkit|#Qonfig-Toolkit]] and may be thought of as a class of which each element in a [[Qonfig Document|#Qonfig-Document]] is an instance.
+A Qonfig Element is a type of which an instance can be created in a document by name.  It is defined in a [Qonfig Toolkit](#Qonfig-Toolkit) and may be thought of as a class of which each element in a [Qonfig Document](#Qonfig-Document) is an instance.
 
 A Qonfig Element may specify:
-- An optional single super element to extend.  If specified, the sub-element will inherit all the super-element's [[attributes|#Qonfig-Attributes]], [[child types|#Qonfig-Children]], and its [[value|#Qonfig-Value]].
-- Inheritance. This is a list of [[add-ons|#Qonfig-Add-Ons]] whose attributes and children will be inherited by the element.
+- An optional single super element to extend.  If specified, the sub-element will inherit all the super-element's [attributes](#Qonfig-Attributes), [child types](#Qonfig-Children), and its [value](#Qonfig-Value).
+- Inheritance. This is a list of [add-ons](#Qonfig-Add-Ons) whose attributes and children will be inherited by the element.
 - Abstract (boolean).  An abstract element cannot be declared in a document by that type.  Other non-abstract elements may extend the element and they may be declared in documents.
 - Child, attribute, or value modification.  Components inherited from the super-element or inherited add-ons may be modified in certain ways.  See the component type descriptions below for details on how each may be modified.
-- [[Attributes|#Qonfig-Attributes]] Attributes which may be specified on the element
-- [[Value|#Qonfig-Value]] The text value which may be specified on the element
-- [[Children|#Qonfig-Children]] Child elements which may be specified on the element
+- [Attributes](#Qonfig-Attributes) Attributes which may be specified on the element
+- [Value](#Qonfig-Value) The text value which may be specified on the element
+- [Children](#Qonfig-Children) Child elements which may be specified on the element
 
 ## Qonfig Add-Ons
-An add-on is a structure which modifies what attributes and children may be specified on an element.  In the analogy of a [[Qonfig Element|#Qonfig-Element]] being a class and the element in the [[Document|#Qonfig-Document]] being the instance, add-ons may be thought of as Java interfaces.  An element in a document may inherit any number of add-ons, each of which adds new attributes and/or children that may/must be specified, or which modify the types or other features of inherited attributes or children.
+An add-on is a structure which modifies what attributes and children may be specified on an element.  In the analogy of a [Qonfig Element](#Qonfig-Element) being a class and the element in the [Document](#Qonfig-Document) being the instance, add-ons may be thought of as Java interfaces.  An element in a document may inherit any number of add-ons, each of which adds new attributes and/or children that may/must be specified, or which modify the types or other features of inherited attributes or children.
 
 Add-ons may be inherited by document elements in several ways, some of which are unlike Java interface inheritance.
 - Specification on the element definition. As noted above, Qonfig Elements may specify add-ons to inherit.  Any add-ons specified for an element are also inherited by elements which extend the element.
 - As fulfillment of a role.  By nature of a document element being directly under a particular parent element and fulfilling some role under it, the role may cause the element to inherit a set of add-ons.
-- Auto-inheritance. A toolkit's auto-inheritance may cause an add-on to be inherited by any of several conditions. See [[Auto-Inheritance|#Qonfig-Auto-Inheritance]] for more information.
-- [[By value|#Add-On-Specification-By-Value]].  An [[attribute|#Qonfig-Attributes]] or [[element value|#Qonfig-Value]] whose type is an add-on will cause the element it is specified on to inherit the specified add-on.
+- Auto-inheritance. A toolkit's auto-inheritance may cause an add-on to be inherited by any of several conditions. See [Auto-Inheritance](#Qonfig-Auto-Inheritance) for more information.
+- [By value](#Add-On-Specification-By-Value).  An [attribute](#Qonfig-Attributes) or [element value](#Qonfig-Value) whose type is an add-on will cause the element it is specified on to inherit the specified add-on.
 
 Add-ons may specify:
 - An optional single required element.  If specified, it will be forbidden for the add-on to apply to an element whose type does not extend the given element.
-- Inheritance. This is a list of [[add-ons|#Qonfig-Add-Ons]] whose attributes and children will be inherited by the add-on.
-- Abstract (boolean).  An abstract add-on may not be inherited by an element in a document by name and cannot be given as an add-on-typed attribute value, but must be inherited by type from a toolkit.  Only abstract add-ons can be specified as a requirement for a [[child role|#Qonfig-Children]].
+- Inheritance. This is a list of [add-ons](#Qonfig-Add-Ons) whose attributes and children will be inherited by the add-on.
+- Abstract (boolean).  An abstract add-on may not be inherited by an element in a document by name and cannot be given as an add-on-typed attribute value, but must be inherited by type from a toolkit.  Only abstract add-ons can be specified as a requirement for a [child role](#Qonfig-Children).
 - Child, attribute, or value modification.  Components inherited from the required element or inherited add-ons may be modified in certain ways.  See the component type descriptions below for details on how each may be modified.
-- [[Attributes|#Qonfig-Attributes]] Attributes which may be specified elements which inherit the add-on
-- [[Children|#Qonfig-Children]] Child elements which may be specified elements which inherit the add-on
+- [Attributes](#Qonfig-Attributes) Attributes which may be specified elements which inherit the add-on
+- [Children](#Qonfig-Children) Child elements which may be specified elements which inherit the add-on
 Because elements can inherit multiple unrelated add-ons, add-ons may not specify a value, though they may modify that inherited from their required element.
 
 However add-ons are inherited by a document element, all types inherited by the element must be compatible.  All the constraints for each attribute,, element value, and child by each element and add-on must be compatible or an error will be thrown at the earliest stage at which it can be determined.  See each component type for more details.
@@ -64,8 +65,8 @@ However add-ons are inherited by a document element, all types inherited by the 
 ## Qonfig Auto-Inheritance
 As mentioned, one of the most powerful features of the Qonfig toolkit and the reason for its creation is the extremely flexible ability to control what attributes and children are available based on various conditions.  One of these mechanisms is auto-inheritance.
 
-Auto-inheritance is specified in a [[Qonfig Toolkit|#Qonfig-Toolkit]].  Each auto-inheritance component consists of a set of conditions and an [[add-on|#Qonfig-Add-On]] or list of add-ons that will be inherited by elements that match *all* the conditions.  Each condition consists of:
-- An element type.  A [[Qonfig Element|#Qonfig-Element]] or add-on that a document element must declare, extend, or inherit to meet the condition.
+Auto-inheritance is specified in a [Qonfig Toolkit](#Qonfig-Toolkit).  Each auto-inheritance component consists of a set of conditions and an [add-on](#Qonfig-Add-On) or list of add-ons that will be inherited by elements that match *all* the conditions.  Each condition consists of:
+- An element type.  A [Qonfig Element](#Qonfig-Element) or add-on that a document element must declare, extend, or inherit to meet the condition.
 - A child role.  A role that the document element must fulfill to meet the condition.
 
 This mechanism has several uses.  Some examples:
@@ -73,9 +74,9 @@ This mechanism has several uses.  Some examples:
 - In the [[Expresso|https://github.com/Updownquark/ObServe/wiki/Quick]] API, the Quick-Base toolkit modifies the root &lt;quick> element specified by the Quick-Core toolkit to allow the specification of a menu bar.
 
 ## Qonfig Attribute
-A Qonfig Attribute is a type that allows a value to be specified on an element in a [[Qonfig Document|#Qonfig-Document]] by name.  Attributes specify:
+A Qonfig Attribute is a type that allows a value to be specified on an element in a [Qonfig Document](#Qonfig-Document) by name.  Attributes specify:
 - Name: The name by which the attribute may be specified
-- Type: A reference to a [[Qonfig Type|#Qonfig-Types]] by name, or the name of an [[add-on|#Qonfig-Add-On]]
+- Type: A reference to a [Qonfig Type](#Qonfig-Types) by name, or the name of an [add-on](#Qonfig-Add-On)
 - Specification: Whether the attribute is required, optional, or forbidden.  The latter specification is typically used for modifying inherited attributes.
 - Default value: If the specification is optional or forbidden, a default value may be specified which will be present in the parsed document if it is not otherwise specified in the source document.  This may not be specified if the attribute's specification is required.
 
@@ -93,22 +94,22 @@ Say add-on-a specifies some optional attribute.  add-on-b inherits add-on-a and 
 
 Now, however, if a toolkit declares an element definition or add-on that inherits both of these either directly or indirectly, an error will be thrown parsing or assembling the toolkit, since these are incompatible. The add-on-b type expects a value for the attribute, but add-on-c forbids it to be specified in a document and provides no default value.
 
-Similarly, if an element in a document inherits both of these in some way (e.g. via [[value|#Add-On-Specification-By-Value]] or declared inheritance), an error will be thrown parsing or assembling the document.
+Similarly, if an element in a document inherits both of these in some way (e.g. via [value](#Add-On-Specification-By-Value) or declared inheritance), an error will be thrown parsing or assembling the document.
 
 Auto-inheritance also is checked for compatibility, both when assembling the toolkit, and when applying the inheritance to a document.
 
 Keep in mind that an attribute is not identified by its name.  Therefore a Qonfig Element definition or a document element may safely inherit multiple unrelated add-ons that specify attributes with the same name.  In this case, during parsing the attribute should be qualified by the element or add-on that declared the attribute.
 
 ## Qonfig Value
-A Qonfig value validates and parses the single text value allowed for each element in a [[Qonfig Document|#Qonfig-Document]].  Its content, modification, and compatibility are identical to that of [[Qonfig Attributes|#Qonfig-Attributes]] with 2 differences:
-- A value has no name, and may only be specified once on each [[Qonfig Element|#Qonfig Element]] definition
-- A value cannot be specified by a [[Qonfig Add-On|#Qonfig-Add-On]], since an element may inherit many add-ons and this would often cause conflicts.
+A Qonfig value validates and parses the single text value allowed for each element in a [Qonfig Document](#Qonfig-Document).  Its content, modification, and compatibility are identical to that of [Qonfig Attributes](#Qonfig-Attributes) with 2 differences:
+- A value has no name, and may only be specified once on each [Qonfig Element](#Qonfig Element) definition
+- A value cannot be specified by a [Qonfig Add-On](#Qonfig-Add-On), since an element may inherit many add-ons and this would often cause conflicts.
 
 
 ## Qonfig Children
-A Qonfig child is a type that allows elements to be specified under another element in a [[Qonfig Document|#Qonfig-Document]].  A child must specify:
-- Name: The name of the role. This only needs to be referenced in the document if there are multiple child roles that a given child element may fulfill.  Its most frequent use is in retrieving the children of an element in a document by role (see the [[interpretation|#Qonfig-Interpretation]] section.
-- Type: A reference to a [[Qonfig Element|#Qonfig-Element]] definition that the child must declare or extend
+A Qonfig child is a type that allows elements to be specified under another element in a [Qonfig Document](#Qonfig-Document).  A child must specify:
+- Name: The name of the role. This only needs to be referenced in the document if there are multiple child roles that a given child element may fulfill.  Its most frequent use is in retrieving the children of an element in a document by role (see the [interpretation](#Qonfig-Interpretation) section.
+- Type: A reference to a [Qonfig Element](#Qonfig-Element) definition that the child must declare or extend
 - Requirement: An abstract add-on or set of abstract add-ons that a child must inherit in order to fulfill this role.  These must be compatible with the child's type (given each add-on's requirement).
 - Inheritance: An add-on or set of add-ons that elements that fulfill this role will automatically inherit.  These also must be compatible with the child's type.
 - Min/Max: The minimum and maximum number of elements of a particular role that may be given per element.  Min must, of course, be &lt;= max.
@@ -126,7 +127,7 @@ Child roles must be compatible between all inherited types.  There are many ways
 - Number: If 2 inherited add-ons modify the minimum/maximum of the inherited child such that the 2 ranges do not overlap, the add-ons are incompatible.
 
 ## Add-On Specification By Value
-An [[attribute|#Qonfig-Attributes]] or [[element value|#Qonfig-Value]] may specify an add-on as its type.  When providing a value for the attribute in a [[Qonfig Document|#Qonfig-Document]], an add-on that inherits that type (or the type add-on itself, I suppose) must be given.  In this case, the add-on specified will be inherited by the element, such that all of that add-on's attributes and children may/must be specified, and any modifications.  This may cause an error if the given add-on is incompatible with other add-ons the element inherits.
+An [attribute](#Qonfig-Attributes) or [element value](#Qonfig-Value) may specify an add-on as its type.  When providing a value for the attribute in a [Qonfig Document](#Qonfig-Document), an add-on that inherits that type (or the type add-on itself, I suppose) must be given.  In this case, the add-on specified will be inherited by the element, such that all of that add-on's attributes and children may/must be specified, and any modifications.  This may cause an error if the given add-on is incompatible with other add-ons the element inherits.
 
 An example of this is in the Quick-Base toolkit of the [[Expresso|https://github.com/Updownquark/ObServe/wiki/Quick]] API, where the &lt;box> element (a simple container type) requires the specification of the "layout" attribute, with a type of the "layout" add-on.  "layout" is abstract.  The Quick-Base toolkit provides multiple layout implementations, including "inline-layout" which itself declares a required "orientation" attribute and 2 optional attributes.  One would then specify a box in a Quick document like so:
 ```xml
@@ -144,13 +145,13 @@ An element type or add-on may declare that metadata may be specified under eleme
 An example of this is the &lt;with-element-model> add-on in the Expresso-Core toolkit of the [[Expresso|https://github.com/Updownquark/ObServe/wiki/Expresso]] API.  It declares metadata of type &lt;element-model>, which allows extensions of this type to declare values that must will be available in the element's models and must be specified by the element's implementation.
 
 ## Qonfig Document
-The focus of the Qonfig API is the QonfigDocument.  A QonfigDocument is a structure, parsed from XML, that is validated and formatted according to the specifications of one or more [[QonfigToolkit|#QonfigToolkit]]s.
+The focus of the Qonfig API is the QonfigDocument.  A QonfigDocument is a structure, parsed from XML, that is validated and formatted according to the specifications of one or more [QonfigToolkit](#QonfigToolkit)s.
 
 As noted above the type of the root element must be one of those specified as a root in a used toolkit or extend one.
 
-Each element in the document declares as its type a [[Qonfig Element|#Qonfig-Element]] declared in a toolkit.  Child elements must fulfill at least one role in the parent element type (or one of its inherited add-ons).  The role may be inferred based on the element type if and only if there is exactly one child on the element that is compatible with the type.  Otherwise the role or roles must be declared.
+Each element in the document declares as its type a [Qonfig Element](#Qonfig-Element) declared in a toolkit.  Child elements must fulfill at least one role in the parent element type (or one of its inherited add-ons).  The role may be inferred based on the element type if and only if there is exactly one child on the element that is compatible with the type.  Otherwise the role or roles must be declared.
 
-The resulting parsed structure contains all the attributes, element values, and children of the root element, stored in a way that is suitable for [[interpretation|#Interpretation]].
+The resulting parsed structure contains all the attributes, element values, and children of the root element, stored in a way that is suitable for [interpretation](#Interpretation).
 
 ## Parsing
 The Qonfig API is not inherently dependent on the XML language, and it is certainly possible to create Qonfig parsers for other languages.  It is also, of course, possible to construct Qonfig documents programmatically without any text input.  The API does however, bear great similarities in structure to XML, and the typical usage of Qonfig is to parse toolkits and documents from XML files.
@@ -160,7 +161,7 @@ A Qonfig Toolkit XML file contains a root &lt;qonfig-def> element with:
 - A "name" attribute, the name of the toolkit as referred to from other toolkits or documents
 - A "version" attribute, the version of the toolkit as referred to from other toolkits or documents.  It consists of a major and a minor version integer, structured as "v?\d+.\d+".
 - Any number of ```extends:[ref]="Toolkit-Name vToolkit-Version"``` attributes, defining the toolkits that this toolkit depends on.
-- An optional &lt;value-types> element, containing any number of type declarations, each of which has a "name" attribute (by which it may be referred to from attribute and element value types).  See [[Qonfig Types|#Qonfig-Types]] for more information on each type.  Each element may be:
+- An optional &lt;value-types> element, containing any number of type declarations, each of which has a "name" attribute (by which it may be referred to from attribute and element value types).  See [Qonfig Types](#Qonfig-Types) for more information on each type.  Each element may be:
   - &lt;string>
   - &lt;boolean>
   - &lt;pattern>. The value of this element is the regex pattern to use.
@@ -231,7 +232,7 @@ References to types, attributes, and children work similarly as in toolkit parsi
 All element types, add-ons, attribute/value/child declarations, and document elements may be documented with a description of the item.  This is accomplished with a &lt;?DOC > processing instruction whose content is the text description.  This instruction does not affect the structure or functionality of the toolkit or document, but provides a description which is passed along into the parsed toolkit and document structures.
 
 ## Interpretation
-Qonfig is a very useful API for validating input, but the output, a [[QonfigDocument|#Qonfig-Document]] is not by itself very easy to use.  The structure contains many methods for retrieving attributes and children by name, for example, and this may be sufficient for many applications in which the set of toolkits required by the API for parsing input is known and fixed.  However, if there is any possibility of utilizing an API with other, unrelated toolkits, these methods may be insufficient, since other toolkits may declare types, attributes, and children with the same name as those in the toolkits known.
+Qonfig is a very useful API for validating input, but the output, a [QonfigDocument](#Qonfig-Document) is not by itself very easy to use.  The structure contains many methods for retrieving attributes and children by name, for example, and this may be sufficient for many applications in which the set of toolkits required by the API for parsing input is known and fixed.  However, if there is any possibility of utilizing an API with other, unrelated toolkits, these methods may be insufficient, since other toolkits may declare types, attributes, and children with the same name as those in the toolkits known.
 
 To address this difficulty and provide further utility, a powerful Qonfig-specific interpretation architecture is provided.  Qonfig interpretation provides an interpreter that can be configured to take a QonfigDocument structure and output any custom structure.
 
@@ -255,7 +256,7 @@ The build() method will then produce a QonfigInterpreterCore.  The interpret(Qon
 - The reporting() method provides the error reporting for the session's element.  Information sent to the reporting is reported along with the relevant file location.
 - The values() provides a set of values stored for the session by name key.  Values can be put into the session to be visible either only to sessions for that element, or to be visible to sessions for that element and all of its descendants, until another value in a descendant overrides it.
 
-There are also methods for querying [[element metadata|#Qonfig Metadata]] and source file position information
+There are also methods for querying [element metadata](#Qonfig Metadata) and source file position information
 
 Interpretation is easy to use, because you simply ask it for an instance of the type you require.  The callbacks in turn ask interpretation for attribute values and child values interpreted to their own custom types, assemble an object of the desired type, and return it.
 
