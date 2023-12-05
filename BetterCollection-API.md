@@ -98,6 +98,24 @@ In a BetterCollection, a CollectionElement and its ID are always valid as long a
 
 In addition to remaining valid in its by-element API, as documented above, the repair() methods can be used to repair a collection that has become invalid by such an external change.
 
+## BetterSortedList
+Java provides Set and SortedSet, which is a Set that is sorted; and it provides List, but does not provide a SortedList API, or a list that is sorted, but which may contain multiple equivalent (and therefore adjacent) values.  BetterSortedList is this for the BetterCollection API.
+
+BetterSortedList provides much of the functionality of Java's NavigableSet, but without the added distinctnes constraint.
+
+BetterSortedSet adds an indexFor(Comparable) method, which functions like `Collections.binarySearch(List<E> list, E value)` but performs better than that method would on a BetterSortedSet by taking advantage of the internal structure of the set rather than using repeated logarithmic index access.
+
+BetterSortedList links the value-navigation capability of NavigableSet and the element-access capability of BetterCollection with the `CollectionElement<E> search(Comparable<E> search, SortedSearchFilter filter)` method.  This method finds and returns the element in the set whose value most closely matches the search and that obeys the filter.  `SortedSearchFilter` is an enum with values:
+* `Less`, which instructs the search to return the last element less than or equal to the search (i.e. for which `search.compareTo(value)>=0`), or null if there is no such element.
+* `PreferLess`, which instructs the search to return the last element less than or equal to the search if one exists, or the first element in the collection if there is no such element.
+* `OnlyMatch`, which instructs the search to return the element that matches the search, or null if there is no such element.
+* `PreferGreater`, which instructs the search to return the first element greater than or equal to the search (i.e. for which `search.compareTo(value)<=0`) if one exists, or the last element in the collection if there is no such element.
+* `Greater`, which instructs the search to return the first element greater than or equal to the search, or null if there is no such element.
+
+A cautionary note, the filtering on this method functions somewhat unintuitively.  The Comparable passed to the search is treated as a stand-in for a value passed to one of the by-value search methods, so it should return a positive value from compareTo(E) on a value in the Set if a hypothetical value matching the search is greater than the value being compared, and vice-versa.  But, e.g., the SortedSearchFilter.Less value will allow only results for which search.compareTo(value)**>=**0.  This makes sense if you think about it, as a value that the search is a stand-in for would be greater than the result, but it is sometimes difficult to reason on.
+
+BetterSortedList overrides BetterList.subList(int, int) to return a BetterSortedList, identical to the sub list between the values in the set at the given indexes.
+
 ## BetterSortedSet
 A BetterSortedSet is a BetterSet that extends NavigableSet (a SortedSet extension that provides a great deal more capability).  The contract of NavigableSet is faithfully reproduced, with the exception of the set equivalence constraint mentioned in the BetterSet section above.
 
@@ -110,25 +128,13 @@ The subSet functionality of SortedSet is also available by Comparable rather tha
 
 BetterSortedSet implements BetterList, providing access and modification to elements by index.  Index operations on sorted sets are typically logarithmic.
 
-BetterSortedSet adds an indexFor(Comparable) method, which functions like `Collections.binarySearch(List<E> list, E value)` but performs better than that method would on a BetterSortedSet by taking advantage of the internal structure of the set rather than using repeated logarithmic index access.
-
-BetterSortedSet links the value-navigation capability of NavigableSet and the element-access capability of BetterCollection with the `CollectionElement<E> search(Comparable<E> search, SortedSearchFilter filter)` method.  This method finds and returns the element in the set whose value most closely matches the search and that obeys the filter.  `SortedSearchFilter` is an enum with values:
-* `Less`, which instructs the search to return the last element less than or equal to the search (i.e. for which `search.compareTo(value)>=0`), or null if there is no such element.
-* `PreferLess`, which instructs the search to return the last element less than or equal to the search if one exists, or the first element in the collection if there is no such element.
-* `OnlyMatch`, which instructs the search to return the element that matches the search, or null if there is no such element.
-* `PreferGreater`, which instructs the search to return the first element greater than or equal to the search (i.e. for which `search.compareTo(value)<=0`) if one exists, or the last element in the collection if there is no such element.
-* `Greater`, which instructs the search to return the first element greater than or equal to the search, or null if there is no such element.
-
-A cautionary note, the filtering on this method functions somewhat unintuitively.  The Comparable passed to the search is treated as a stand-in for a value passed to one of the by-value search methods, so it should return a positive value from compareTo(E) on a value in the Set if a hypothetical value matching the search is greater than the value being compared, and vice-versa.  But, e.g., the SortedSearchFilter.Less value will allow only results for which search.compareTo(value)**>=**0.  This makes sense if you think about it, as a value that the search is a stand-in for would be greater than the result, but it is sometimes difficult to reason on.
-
 BetterSortedSet provides default implementations of all additional SortedSet and NavigableSet methods, implemented using the search method (which is not defaulted).  This includes all the headSet, tailSet, and subSet methods, which typically require a large amount of code in a SortedSet implementation.
 
-BetterSortedSet overrides BetterList.subList(int, int) to return a BetterSortedSet, identical to the sub set between the values in the set at the given indexes.
-
-The default implementation of BetterList is BetterTreeList.    BetterTreeList, as the name suggests, is tree-based, and all its index-based operations are logarithmic time.
+BetterSortedSet overrides BetterSortedList.subList(int, int) to return a BetterSortedSet, identical to the sub set between the values in the set at the given indexes.
 
 # Implementations
 Several BetterCollection implementations are provided.
 * BetterTreeList.  The standard arbitrary-position BetterList implementation.  This list's internal structure uses a binary tree (so index operations are logarithmic), but no specific ordering or distinctness of the values is enforced.  All modifications are allowed.  This class also exposes its tree structure publicly.  This could, for example, allow a sorted but not distinct list to be maintained externally in logarithmic time.  (An array-based BetterList is not possible to efficiently implement.  This is because the content of an element in a BetterCollection should not be affected by the addition of elements earlier in the list.  this means that an array-based BetterList would need to maintain a lot of extra information to keep track of elements, negating its performance benefits.)
-* BetterTreeSet.  The BetterSortedSet analogue to Java's TreeSet.  Values are sorted into a red-black-type binary search tree.
 * BetterHashSet.  The BetterSet analogue to Java's LinkedHashSet.  Value search, removal, update, and addition to either end of the set are constant time.  Addition at arbitrary positions in the set is supported (via element methods--BetterList is not implemented), but requires linear time.  BetterHashSet creation has many options, so creation of BetterHashSet uses the builder pattern (`BetterHashSet.build()` to start).
+* BetterSortedTreeList.  Works similarly to BetterTreeList, but enforces sorting on its elements.
+* BetterTreeSet.  The BetterSortedSet analogue to Java's TreeSet.  Values are sorted into a red-black-type binary search tree.
