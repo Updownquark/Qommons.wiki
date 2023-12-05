@@ -43,14 +43,42 @@ BetterCollections are always ordered.  Iteration follows a determinate order and
 
 BetterCollection extends Deque.  Almost no collection exists whose structure prevents it from effectively implementing a double-ended queue.  Though not all standard collections implement Deque, all of them (except HashSet, but including LinkedHashSet) could do so with no alteration to their structure.  Deque-compatible structure naturally follows from the ordered constraint of BetterCollection detailed above.
 
-All standard Java collection implementations (except the non-linked HashSet) have internal structure that satisfies all the BetterCollection constraints, so all the standard collection implementations (except non-linked HashSet) have parallel BetterCollection implementations.
+Most standard Java collection implementations have internal structure that satisfies all the BetterCollection constraints and have parallel BetterCollection implementations.
 
 # Features
 The BetterCollection interface, as well as its [extensions](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#extensions), implements a great deal of the Collections API functionality in default methods which use the element-accessible nature of BetterCollection to achieve maximum performance.  This makes implementing these methods in each implementation unnecessary, so implementing BetterCollection or one of its extensions involves much less boilerplate than it would otherwise.
 
-BetterCollection exposes a `reverse()` method which produces a BetterCollection that is a pass-through to `this`, but with all the elements in reverse order.  The reverse() method is defaulted and the collection returned by default has the same performance characteristics as the source with only the tiniest bit of constant-time extra overhead.
+An element in a BetterCollection is represented by the CollectionElement class.  This class exposes
+* a get() method to get the current value of the element
+* a getElementId() method to get the ID (like the address) of the element
 
-BetterCollection adds the `boolean containsAny(Collection<?> collection)` method.
+ElementId exposes:
+* isPresent(), whether the element is still present in the collection.  Once an element is removed, that element can never be re-added.
+* compareTo(ElementId), which compares two elements by order in the collection.  This will throw an exception if the two elements are not from the same collection.
+
+As part of its element-centric API BetterCollection exposes:
+* getTerminalElement(boolean) gets the element at the beginning or end of the collection
+* getAdjacentElement(ElementId, boolean) gets the next or previous element in the collection
+* getElement(ElementId) gets an element by its ID
+* getElement(E, boolean) searches for an element whose value is equivalent to the given one, starting either from the beginning or the end
+* mutableElement(ElementId).  Returns a MutableCollectionElement, which is a CollectionElement that also exposes:
+    * set(E) to change the value of the element
+    * remove() to remove the element
+    * Methods to determine the possibility of the above operations, discussed below
+
+BetterCollection also provides:
+ * A `reverse()` method which produces a BetterCollection that is a pass-through to `this`, but with all the elements in reverse order.  The reverse() method is defaulted and the collection returned by default has the same performance characteristics as the source with only the tiniest bit of constant-time extra overhead.
+ * A move() method that moves an element within the collection.  In addition to possible efficiency improvements this method is useful over the typical remove-then-add paradigm because it is sometimes possible to move elements in collections which cannot be added to.
+ * The `boolean containsAny(Collection<?> collection)` method.
+
+## Change Allowability Detection
+In Java's collection API, some methods return a boolean indicating whether an action succeeded, e.g. whether the provided value was actually added to the collection.  BetterCollection exposes methods to determine whether any particular operation would succeed, without actually attempting it.  In addition, it provides some information on the nature of the constraint preventing an operation. 
+ These methods include:
+ * BetterCollection.canAdd().  This method accepts a value to be added and the (nullable) IDs of elements that the value should be added after and/or before.  The result is null if the addition is possible anywhere in the specified range.  A non-null value describes the reason why the operation is prohibited or impossible.
+ * BetterCollection.canMove().  This method accepts most of the same parameters as move() to determine the possibility of a given move operation.
+ * MutableCollectionElement.isEnabled().  This method describes whether the set operation is available in general for a collection element.  It accepts no value, and returns a non-null rationale only if set is unavailable for that element for any potential value.
+ * MutableCollectionElement.isAcceptable().  Describes whether the set operation is available on the element for a particular value.
+ * MutableCollectionElement.canRemove().  Describes whether an element can be removed from the collection.
 
 # Extensions
 ## BetterList
@@ -58,13 +86,9 @@ A BetterList is a BetterCollection that also implements the Collections API's Li
 * The Collection API's List states that any List must allow insertion of values at arbitrary positions in the list.  Essentially, that a List's order is completely controlled by the user.  BetterList does **not** require this.  BetterList exposes the isContentControlled() method.  The boolean from this method will be true if the BetterList instance obeys the Java List API as described here, allowing additions at arbitrary locations in the list.  A false value indicates that some modifications will not be enabled.
 * A BetterList is defined as a BetterCollection whose elements and operations are index-accessible in faster than linear time.  The List interface's documentation specifically states that index access and operations may be linear time.
 
-The motivation for these differences is that List is the only Collections API interface containing index-operation methods.  In the case of a collection like a LinkedList where index-operations are all linear time, there is very little benefit to implementing these operations in the collection itself, as they could be implemented externally by iteration with no performance detriment and very little additional code complexity.  Additionally, there are standard collections that could expose faster-than-linear index operations, but do not, because they do not follow the arbitrary-position contract of List.  TreeSet is an example of this, where index operations could all be logarithmic time; but users who wish to access elements by index are forced to iterate.
+The motivation for these differences is that List is the only Collections API interface containing index-operation methods.  In the case of a collection like a LinkedList where index-operations are all linear time, there is very little benefit to implementing these operations in the collection itself, as they could be implemented externally by iteration with no performance detriment and very little additional code complexity.
 
-BetterCollection exposes methods to determine whether any particular operation is allowed.  These include:
- * BetterCollection.canAdd().  This method accepts a value to be added and the (nullable) IDs of elements that the value should be added after and/or before.  The result is null if the addition is possible anywhere in the specified range.  A non-null value describes the reason why the operation is prohibited or impossible.
- * MutableCollectionElement.isEnabled().  This method describes whether the set operation is available in general for a collection element.  It accepts no value, and returns a non-null rationale only if set is unavailable for that element for any potential value.
- * MutableCollectionElement.isAcceptable().  Describes whether the set operation is available on the element for a particular value.
- * MutableCollectionElement.canRemove().  Describes whether an element can be removed from the collection.
+Conversely, there are standard collections that could expose faster-than-linear index operations, but do not, because they do not follow the arbitrary-position contract of List.  TreeSet is an example of this, where index operations could all be logarithmic time; but users who wish to access elements by index are forced to iterate.
 
 ### Features
 BetterList, as a List extension, exposes access to its values and value modification by index.  Access is always better than linear and modification typically is as well.  Additionally, BetterList provides methods to link the index-accessible nature of List and the element-accessible nature of BetterCollection.
@@ -117,7 +141,7 @@ A cautionary note, the filtering on this method functions somewhat unintuitively
 BetterSortedList overrides BetterList.subList(int, int) to return a BetterSortedList, identical to the sub list between the values in the set at the given indexes.
 
 ## BetterSortedSet
-A BetterSortedSet is a BetterSet that extends NavigableSet (a SortedSet extension that provides a great deal more capability).  The contract of NavigableSet is faithfully reproduced, with the exception of the set equivalence constraint mentioned in the BetterSet section above.
+A BetterSortedSet is a BetterSet that extends NavigableSet (a SortedSet extension that provides a great deal more capability) as well as BetterSortedList.  The contract of NavigableSet is faithfully reproduced, with the exception of the set equivalence constraint mentioned in the BetterSet section above.
 
 ### Features
 BetterSortedSet improves on the navigation capability of NavigableSet.  In order to navigate in a NavigableSet, the user must provide an actual value of the set's type, `E`, compatible with the set's comparison.  BetterSortedSet allows navigation via an arbitrary `Comparable<E>`, allowing a user to navigate the set based on the known behavior of the set's element comparison without requiring an actual value.
