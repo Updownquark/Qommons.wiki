@@ -12,3 +12,6 @@ Like BetterCollection, BetterMaps are transactable and reversible.
 # Extensions
 ## BetterSortedMap
 A BetterSortedMap is a BetterMap whose keys are sorted and navigable.  BetterSortedMap extends NavigableMap.  Its key set and entry set are both instances of BetterSortedSet.  BetterSortedMaps are searchable by entry similarly to how BetterSortedSets are searchable by value.  The headMap, tailMap, and subMap methods of BetterSortedMap return BetterSortedMap instances.
+
+# BetterMultiMap
+The BetterMap API also includes multi-maps, or maps for which multiple values may be mapped to each key.  These function very similarly to single-value maps and their API is nearly identical, except that methods that return values return BetterCollections instead of single values.
