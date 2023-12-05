@@ -1,3 +1,5 @@
 In org.qommons.tree, there are some tree utilities I have written.  They're based on basic red/black tree nodes, but they have a lot more hooks into the innards of the structure than java.util.TreeMap, for example.  These utilities allow you get obtain the actual tree nodes that are holding map or set values.  One can then delete these nodes directly (faster than having to re-find the node using the value, also handy if the sorting order of a node's value has changed), get their position index in the structure (log(n) time), and other handy operations.
 
 There's also a nifty tree list there that implements List but has different performance characteristics (log(n) for get(index) and all modifications) than either array list or linked list.
+
+Most of the collection implementations in the [BetterCollection](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API) API use these utilities.
