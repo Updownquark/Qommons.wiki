@@ -1,20 +1,20 @@
 The Qommons library contains many different APIs and tools that I've had use for at some point.
 
 It includes formal, fleshed-out, documented APIs like:
- * [BetterCollection](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API) and [BetterMap](https://github.com/Updownquark/Qommons/wiki/BetterMap-API)
- * [Causable](https://github.com/Updownquark/Qommons/wiki/Causable) and [Stamped](https://github.com/Updownquark/Qommons/wiki/Stamped)
- * The [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) configuration language
- * [Collection Adjustment](https://github.com/Updownquark/Qommons/wiki/Collection-Adjustment)
+ * The [[Lockable and Transactable APIs|Lockable,-Transactable,-and-ThreadConstrained]], which provide a specification for lockable and transactable structures
+ * [[Causable|Causable]] and [[Stamped|Stamped]]
+ * [[BetterCollection|BetterCollection-API]] and [[BetterMap|BetterMap-API]]
+ * The [[Qonfig|Qonfig]] configuration language
+ * [[Collection Adjustment|Collection-Adjustment]]
 
 It also includes many utilities only thus-far documented in code, including:
- * The Lockable and Transactable APIs, which provide a specification for lockable and transactable structures
  * A simple but advanced CSV parser
  * A serial JSON library that can parse and write JSON structures similar to the SAX API for XML.
- * SimpleXMLParser, the parser being the Qonfig language, that provides 100% complete traceability for every single piece of an XML document's content.  This makes it possible, e.g., for error reporting to reference the exact spot in a source document where offending content was defined.
+ * SimpleXMLParser, the parser used by the [[Qonfig|Qonfig]] language, that provides 100% complete traceability for every single piece of an XML document's content.  This makes it possible, e.g., for error reporting to reference the exact spot in a source document where offending content was defined.
  * ListenerList, an efficient, thread-safe collection-like structure designed for holding event listeners, supporting constant-time element removal and ConcurrentLinkedQueue-like functionality.
  * An OSGi API for running applications built to the spec of eclipse's OSGi build system.
  * Utilities to support randomized generative testing
- * The BetterFile API, an alternative API to java.io.File that supports representing all of the following (and potentially more) similarly:
+ * The BetterFile API, an alternative API to java.io.File that supports representing all of the following (and potentially more) transparently:
     * Files on the local file system
     * URL resources
     * Entries in archive files (zip, tar, gzip)
